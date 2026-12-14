@@ -11,6 +11,7 @@ import (
 	"net/smtp"
 	"net/textproto"
 	"os"
+	"regexp"
 	"strconv"
 	"strings"
 	"time"
@@ -38,6 +39,8 @@ type SMTP struct {
 	password string
 	hostname string
 }
+
+var passwordEnvName = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)
 
 func NewSMTP(config SMTPConfig) (*SMTP, error) {
 	if config.Host == "" || strings.ContainsAny(config.Host, "\r\n\t ") {
@@ -74,9 +77,12 @@ func NewSMTP(config SMTPConfig) (*SMTP, error) {
 		if config.Security == "none" || config.Username == "" || config.PasswordEnv == "" {
 			return nil, errors.New("SMTP authentication requires TLS, username and password_env")
 		}
+		if !passwordEnvName.MatchString(config.PasswordEnv) {
+			return nil, errors.New("SMTP password_env must name an environment variable, such as IP_REPORTER_SMTP_PASSWORD")
+		}
 		password = os.Getenv(config.PasswordEnv)
 		if strings.TrimSpace(password) == "" {
-			return nil, fmt.Errorf("SMTP password environment variable %q is empty", config.PasswordEnv)
+			return nil, errors.New("SMTP password is missing from the environment variable named by password_env")
 		}
 	}
 	name, _ := os.Hostname()
