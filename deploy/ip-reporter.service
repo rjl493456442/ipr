@@ -1,0 +1,22 @@
+[Unit]
+Description=Public IP change reporter
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+EnvironmentFile=/etc/ip-reporter/ip-reporter.env
+ExecStart=/usr/local/bin/ip-reporter --config /etc/ip-reporter/config.json
+Restart=on-failure
+RestartSec=5s
+DynamicUser=yes
+StateDirectory=ip-reporter
+StateDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+
+[Install]
+WantedBy=multi-user.target

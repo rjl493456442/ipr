@@ -1,0 +1,21 @@
+{
+  "monitor": {
+    "state_file": "/var/lib/ip-reporter/state.json",
+    "interval_seconds": 60,
+    "timeout_seconds": 5,
+    "families": [4],
+    "notify_on_first": false
+  },
+  "notifications": {
+    "email": {
+      "host": "smtp.example.com",
+      "port": 587,
+      "security": "starttls",
+      "username": "server@example.com",
+      "password_env": "IP_REPORTER_SMTP_PASSWORD",
+      "sender": "server@example.com",
+      "recipients": ["admin@example.net"],
+      "timeout_seconds": 10
+    }
+  }
+}
